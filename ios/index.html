@@ -1,0 +1,486 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="icon-180.png"><link rel="icon" type="image/png" href="icon-192.png">
+<meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Bass Practice"><meta name="theme-color" content="#d93a2b">
+<meta name="description" content="Free bass guitar practice app: lessons, scales, grooves, fills, walk-ups and jazz, blues, rock, funk and slap exercises for 4 and 5 strings.">
+<title>Bass practice app</title>
+<style>@font-face{font-family:Archivo;src:url(archivo.woff2) format('woff2');font-weight:100 900;font-stretch:62% 125%}</style>
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#fff,#1f1113);--ink:light-dark(#2a1215,#fbeeea);--dim:light-dark(#6d5054,#c9aeaa);--line:light-dark(#ead9d6,#45292c);--soft:light-dark(#fbeeea,#321c1f);--red:light-dark(#d93a2b,#a82a20);--redtext:light-dark(#b82a1d,#ff9485);--root:#ffd94a}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+@supports not (color:light-dark(#fff,#000)){:root{--bg:#fff;--ink:#2a1215;--dim:#6d5054;--line:#ead9d6;--soft:#fbeeea;--red:#d93a2b;--redtext:#b82a1d}}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Archivo,system-ui,sans-serif;overflow-x:clip}
+button,input,select{font:inherit;color:inherit}button{cursor:pointer}
+:focus-visible{outline:3px solid var(--root);outline-offset:2px}
+h1,h2,h3,p{margin:0}h1,h2,h3{line-height:1.1;font-stretch:112%;font-weight:800;text-wrap:balance}
+[hidden]{display:none!important}.scroll{overflow-x:auto}
+.wrap{max-width:1100px;margin:auto;padding-inline:16px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style></head><body>
+
+<style>
+nav{background:var(--red);color:#fff}
+nav .wrap{display:flex;gap:4px;padding-top:8px}
+nav button{flex:auto;padding:0 6px;white-space:nowrap;max-width:140px;min-height:46px;border:0;background:none;color:#fff;font-weight:650;border-bottom:4px solid transparent}
+nav button[aria-current=page]{border-color:var(--root)}
+#stage{background:var(--red);color:#fff;padding-block:18px 20px}
+#stage h1{font-size:clamp(26px,6vw,40px)}
+#sub{min-height:1.5em;margin-top:4px}
+.keys{display:grid;grid-template-columns:repeat(12,minmax(0,1fr));gap:5px;margin-top:14px}
+@media(max-width:600px){.keys{grid-template-columns:repeat(6,minmax(0,1fr))}}
+.keys button{min-height:44px;border:0;border-radius:8px;background:#0003;color:#fff;font-weight:700}
+.keys button[aria-pressed=true]{background:var(--root);color:#2a1215}
+#board,#neckboard{display:block;width:100%;margin-top:14px;touch-action:manipulation}
+#tab{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr));gap:6px;max-width:1100px;margin:12px auto 0;padding-inline:16px}
+#tab svg{display:block;width:100%;background:#fff;border-radius:8px}
+#legend{margin-top:8px;font-size:15px}
+.transport{display:flex;gap:10px;align-items:center;margin-top:14px}
+#play{min-height:54px;min-width:112px;border:0;border-radius:27px;background:var(--root);color:#2a1215;font-weight:800;font-size:18px}
+.tempo{flex:1;display:flex;align-items:center;gap:8px}
+.tempo input{flex:1;accent-color:var(--root);height:44px}
+.tempo output{font-weight:800;font-size:20px;min-width:2.2em;text-align:right;font-variant-numeric:tabular-nums}
+.step{width:44px;height:44px;flex:none;border:0;border-radius:50%;background:#0003;color:#fff;font-size:22px;font-weight:700}
+.opts{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:8px;margin-top:12px}
+.opts label{display:flex;align-items:center;gap:8px;min-height:44px;padding:0 10px;border-radius:8px;background:#0003;font-size:15px}
+.opts select{flex:1;height:44px;border:0;background:transparent;color:#fff;font-size:16px;font-weight:650}
+.opts option{color:#2a1215;background:#fff}
+.opts input{width:20px;height:20px;accent-color:var(--root)}
+</style>
+<nav aria-label="Sections"><div class="wrap" id="nav">
+<button data-v="learn">Learn</button><button data-v="shapes">Shapes</button><button data-v="neck">Notes</button><button data-v="tune">Tune</button><button data-v="about">About</button>
+</div></nav>
+<style>
+#kind{background:var(--red);color:#fff;padding-top:14px}#kind .wrap>div{display:flex;max-width:340px;padding:3px;border-radius:25px;background:#0003}
+#kind button{flex:1;min-height:44px;border:0;border-radius:22px;background:none;color:#fff;font-weight:700}#kind button[aria-pressed=true]{background:#fff;color:#2a1215}
+</style>
+<section id="kind"><div class="wrap"><div role="group" aria-label="Your bass"><button data-n="4">4 strings</button><button data-n="5">5 strings</button></div></div></section>
+<section id="stage">
+<div class="wrap"><h1 id="name"></h1><p id="sub"></p><div class="keys" id="keys" role="group" aria-label="Key"></div></div>
+<svg id="board" role="img" aria-label="Fretboard showing where to play"></svg>
+<div class="wrap">
+<div class="transport"><button id="play">Play</button><div class="tempo"><button class="step" id="slower" aria-label="Slower">−</button><input type="range" id="bpm" min="40" max="160" aria-label="Tempo, beats per minute"><button class="step" id="faster" aria-label="Faster">+</button><output id="bpmv"></output></div></div></div>
+<div id="tab"></div>
+<div class="wrap"><p id="legend" hidden>T thumb slap, P pop, H hammer-on, × muted note</p>
+<div class="opts">
+<label>Dots <select id="lab"><option value="finger">Fingers</option><option value="note">Note names</option><option value="deg">Scale steps</option></select></label>
+<label id="strl">Root <select id="str"></select></label>
+<label>Beat <select id="beat"><option value="drums">Drums</option><option value="click">Click</option><option value="off">Off</option></select></label>
+<label><input type="checkbox" id="loop"> Repeat</label>
+<label><input type="checkbox" id="bass"> Bass sound</label>
+<label><input type="checkbox" id="ramp"> Speed up slowly</label>
+<label><input type="checkbox" id="lefty"> Left-handed</label>
+</div></div></section>
+
+<style>
+main{padding-block:26px 40px}
+main h2{font-size:28px;margin-bottom:10px}
+.lesson{max-width:68ch}.lesson ol{padding-left:1.3em;margin:0 0 16px}.lesson li{margin-bottom:8px}.lesson li::marker{font-weight:800;color:var(--redtext)}
+.goal{background:var(--soft);padding:12px 14px;border-radius:8px;margin-bottom:16px}
+.go{min-height:48px;padding:0 20px;border:0;border-radius:24px;background:var(--red);color:#fff;font-weight:750}
+.plain{min-height:48px;padding:0 18px;border:2px solid var(--line);border-radius:24px;background:none;font-weight:650}
+.row{display:flex;flex-wrap:wrap;gap:10px}
+.list{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,310px),1fr));column-gap:28px}
+.list li{display:flex;border-top:1px solid var(--line)}
+.list .pick{flex:1;text-align:left;min-height:60px;padding:8px 4px;border:0;background:none;line-height:1.3}
+.list b{display:block}.list small{font-size:14px;color:var(--dim)}
+.list [aria-current=true] b{color:var(--redtext);text-decoration:underline;text-underline-offset:4px;text-decoration-thickness:2px}
+.save{width:64px;border:0;background:none;font-size:14px;color:var(--dim)}.save[aria-pressed=true]{color:var(--redtext);font-weight:750}
+.bar{height:10px;border-radius:5px;background:var(--soft);overflow:hidden;margin:8px 0 18px}.bar i{display:block;height:100%;background:var(--red)}
+.chips{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:12px}
+.chips button{min-height:44px;padding:0 15px;border:2px solid var(--line);border-radius:22px;background:none;font-weight:650}
+.chips button[aria-pressed=true]{background:var(--red);border-color:var(--red);color:#fff}
+#q{width:100%;max-width:420px;height:48px;padding:0 14px;border:2px solid var(--line);border-radius:8px;background:var(--bg);margin-bottom:14px}
+footer{border-top:1px solid var(--line);padding:18px 16px 30px;text-align:center;font-size:14px;color:var(--dim)}
+</style>
+<main id="learn" class="wrap"><div class="lesson" id="lesson"></div><h2 style="margin-top:36px">Your path</h2><p id="prog"></p><div class="bar"><i id="progbar"></i></div><ul class="list" id="lessons"></ul></main>
+<main id="shapes" class="wrap" hidden><h2>Pick a shape</h2><div class="chips" id="cats"></div><input id="q" type="search" placeholder="Search, for example octave" aria-label="Search shapes"><div id="how" class="goal lesson"></div><ul class="list" id="items"></ul></main>
+
+<style>
+.field{background:var(--red);color:#fff;padding-block:20px 24px}.field h1{font-size:clamp(28px,7vw,44px)}
+.field .chips button{border-color:#fff6;color:#fff}.field .chips button[aria-pressed=true]{background:var(--root);border-color:var(--root);color:#2a1215}
+#msg{min-height:1.6em;font-size:18px;font-weight:650;margin-top:6px}
+.strings{display:grid;grid-template-columns:repeat(var(--n),minmax(0,1fr));gap:8px;margin-top:18px}
+.strings button{min-height:190px;border:0;border-radius:12px;background:#43241d;color:#fff;font-size:clamp(32px,10vw,44px);font-weight:800;position:relative;overflow:hidden}
+.strings button::before{content:"";position:absolute;inset:0 auto 0 50%;width:var(--w);margin-left:calc(var(--w)/-2);background:linear-gradient(90deg,#8d8a88,#f6f2ee,#8d8a88)}
+.strings span{position:relative;display:inline-grid;place-items:center;width:70px;height:70px;max-width:90%;border-radius:50%;background:#43241d}
+.strings button[aria-pressed=true] span{background:var(--root);color:#2a1215}
+.strings small{position:absolute;bottom:10px;left:0;right:0;font-size:14px;font-weight:650;background:#43241d}
+</style>
+<div id="neck" hidden><section class="field"><div class="wrap"><h1 id="ask"></h1><p id="msg" aria-live="polite"></p><div class="chips" id="range" style="margin:12px 0 0"><button data-r="5">Frets 0 to 5</button><button data-r="12">Frets 0 to 12</button><button id="names">Show names</button></div></div><div class="scroll"><svg id="neckboard" role="group" aria-label="Tap the right note on the neck"></svg></div></section>
+<main class="wrap"><h2 id="score"></h2><div class="lesson"><p>Learn the thickest strings first, because most roots live there. Dots on the neck sit at frets 3, 5, 7, 9 and 12. Fret 12 is the open string again, one octave higher.</p></div></main></div>
+<div id="tune" hidden><section class="field"><div class="wrap"><h1 id="tuneh"></h1><p>Tap a string and turn its peg until your bass matches.</p><div class="strings" id="strings"></div></div></section>
+<main class="wrap"><div class="lesson"><h2>How to match a note</h2><ol><li><span id="tunefirst"></span> It is the one closest to your face when you play.</li><li>Pluck and listen for a slow wobble between the two sounds. As you get closer the wobble slows, and in tune it stops.</li><li>Always finish by tuning up to the note. If you go past, loosen below it and come back up.</li><li>Check by ear: fret 5 on any string should match the next thinner open string.</li></ol><p>Low notes, above all the low B, are hard to hear on a phone speaker, so use earphones. This app can't listen to your bass; for a needle display, use a clip-on tuner or a tuner app.</p></div></main></div>
+<style>
+.ab{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,320px),1fr));gap:32px;align-items:start}
+.ab dl{margin:18px 0 0}.ab dl div{display:flex;gap:12px;padding:10px 0;border-top:1px solid var(--line)}.ab dt{width:92px;flex:none;color:var(--dim)}.ab dd{margin:0;font-weight:650;overflow-wrap:anywhere}
+.tip{background:var(--soft);border-radius:12px;padding:20px;text-align:center}.tip h2{font-size:23px}.tip p{margin-top:10px;text-align:left}
+.tip img{display:block;width:min(100%,260px);margin:14px auto 0;padding:12px;background:#fff;border-radius:10px}
+.tip .scan{text-align:center;font-weight:800;font-size:18px}.tip small{display:block;margin-top:4px;font-size:14px;color:var(--dim)}
+.tip .go{display:inline-flex;align-items:center;margin-top:16px;text-decoration:none}
+</style>
+<div id="about" hidden><section class="field"><div class="wrap"><h1>AVWORKS Bass Practice</h1><p>Version 1.3</p></div></section>
+<main class="wrap"><div class="ab"><div><p>Learn bass guitar step by step: short lessons, scales, grooves, fills, walk-ups and jazz, blues, rock, funk and slap exercises in any key, for 4-string and 5-string bass, with tab, bass sound and drums.</p>
+<dl><div><dt>Developer</dt><dd>A.Verador</dd></div><div><dt>Email</dt><dd>avworks001@gmail.com</dd></div><div><dt>Built with</dt><dd>HTML, JavaScript and Web Audio</dd></div><div><dt>Progress</dt><dd>Saved on this device only</dd></div></dl></div>
+<div class="tip"><h2>♥ Support AVWORKS Free Apps</h2><img alt="AVWORKS GCash QR code" src="data:image/png;base64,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"><p class="scan">Scan with GCash</p><small>On this phone? Take a screenshot, then upload it in GCash’s QR scanner.</small>
+<p>Free to use, always. If this app helped your practice today, consider a small tip via GCash ☕ — salamat po!</p>
+<p>AVWORKS apps are free, built by one developer. If this tool saves you time, a small GCash tip helps keep the updates and new free apps coming. Any amount is appreciated — salamat po!</p>
+<a class="go" id="mail" href="mailto:avworks001@gmail.com?subject=AVWORKS%20Bass%20Practice%201.3">Email AVWORKS</a><small id="mailmsg" aria-live="polite"></small></div></div></main></div>
+<footer>© 2026 AVWORKS · Developed by A.Verador</footer>
+
+<script id="data">
+// Notes are semitones from the root; "/n" is length in sixteenths (default 2). "s.f" in abs items is string.fret, string 0 = E.
+const SC=(id,name,iv,tip,x)=>({id,name,cat:'Scales',iv,tip,bpm:70,...x});
+const S=(cat,bpm)=>(id,name,seq,tip,x)=>({id,name,cat,seq,tip,bpm,...x});
+const G=S('Grooves',80),F=S('Fills',75),W=S('Walk-ups',80);
+// T thumb slap, P pop, H hammer-on, x in front = muted ghost note. sw = swing, dr = drum style.
+const X=(cat,bpm,d)=>(id,name,seq,tip,x)=>({id,name,cat,seq,tip,bpm,...d,...x}),rep=(s,n)=>Array(n).fill(s).join(' ');
+const J=X('Jazz',85,{sw:1,dr:'jazz'}),B=X('Blues',80,{sw:1}),R=X('Rock',90,{}),K=X('Funk',75,{dr:'funk'}),P=X('Slap',60,{});
+const HOW={
+Jazz:['Play long, connected notes. Each one rings until the next.','Aim for a chord note on beat 1 and a note one fret away on beat 4.','Eighth notes swing: long, short, long, short.'],
+Blues:['Swing the eighths, and lean a little on beats 2 and 4.','Keep one finger per fret so your hand stays still.','Play it in A and E first, the usual blues keys.'],
+Rock:['Alternate index and middle strictly, even when you change strings.','Keep every note equally loud. Use the click to check your timing.','Keep your fretting fingers close to the strings.'],
+Funk:['An × is a ghost note: rest your fretting hand on the string and pluck. You hear a click, not a pitch.','Count sixteenths: 1 e and a, 2 e and a.','Play lightly and cut notes short. The gaps make the groove.'],
+Slap:['T is thumb: turn your wrist like a door knob and let the side of your thumb bounce off the string near the end of the neck.','P is pop: hook your index finger under the string, pull a little and let it snap back.','H is hammer-on: don’t pluck, just drop a finger hard on the fret.','An × is a muted thumb hit. Start at 50 and stay relaxed; power comes from the wrist, not the arm.']};
+const ITEMS=[
+SC('maj','Major scale',[0,2,4,5,7,9,11],'The home scale for most worship and pop songs. Start with your middle finger.'),
+SC('min','Natural minor scale',[0,2,3,5,7,8,10],'The sad or serious sound. Start with your first finger.'),
+SC('minp','Minor pentatonic',[0,3,5,7,10],'Five notes that suit almost any rock, blues or funk song.'),
+SC('majp','Major pentatonic',[0,2,4,7,9],'Sweet and safe over major chords. Great for fills.'),
+SC('blues','Blues scale',[0,3,5,6,7,10],'Minor pentatonic plus the flat 5. Pass through that note, don’t stay on it.'),
+SC('mixo','Mixolydian',[0,2,4,5,7,9,10],'Major with a flat 7. Use it on dominant 7 chords.'),
+SC('dor','Dorian',[0,2,3,5,7,9,10],'Minor with a brighter 6. Common in funk and soul.'),
+SC('lyd','Lydian',[0,2,4,6,7,9,11],'Major with a raised 4. Dreamy, good over the 4 chord.',{sharp4:1}),
+SC('phr','Phrygian',[0,1,3,5,7,8,10],'Minor with a flat 2. Dark and Spanish-sounding.'),
+SC('hmin','Harmonic minor',[0,2,3,5,7,8,11],'Minor with a raised 7 that pulls hard back to the root.'),
+SC('mmin','Melodic minor',[0,2,3,5,7,9,11],'Minor below, major on top.'),
+SC('chrom','Chromatic run',[0,1,2,3,4,5,6,7,8,9,10,11],'Every fret in one octave. A finger exercise, not a melody.'),
+SC('amaj','Major chord notes',[0,4,7],'Root, 3 and 5: the notes inside a major chord.'),
+SC('amin','Minor chord notes',[0,3,7],'Only the 3 changes: one fret lower than major.'),
+SC('a7','Dominant 7 notes',[0,4,7,10],'The bluesy chord that wants to move on.'),
+SC('amaj7','Major 7 notes',[0,4,7,11],'Soft and warm.'),
+SC('am7','Minor 7 notes',[0,3,7,10],'Smooth; fits nearly every minor chord.'),
+SC('adim','Diminished notes',[0,3,6,9],'All the gaps are three frets wide. Tense.'),
+
+G('g4','Quarter note roots','0/4 0/4 0/4 0/4','One note per beat. Make all four the same length and volume.'),
+G('g8','Driving eighths','0 0 0 0 0 0 0 0','Count 1 and 2 and. Alternate two plucking fingers.'),
+G('gk','Lock with the kick','0/6 0/2 0/8','Your notes sit right on the kick drum.'),
+G('goct','Octave bounce','0 12 0 12 0 12 0 12','The disco shape: two strings over, two frets up.'),
+G('gr5','Root and five','0/4 7/4 0/4 7/4','The country and hymn classic.'),
+G('gr58','Root, five, octave','0/4 7 12/4 7 0/4','Works on major and minor chords.'),
+G('gbal','Slow ballad','0/12 7/2 0/2','Let the long note ring for three full beats.'),
+G('greg','Reggae space','r/4 0 0 4/4 7/4','Leave beat 1 empty. The silence is the groove.'),
+G('gfunk','Simple funk','0/3 0/1 r/2 12/2 r/2 10/2 7/2 10/2','Play short notes and mute between them.'),
+G('gwalk','Walking major','0/4 4/4 7/4 9/4 | 10/4 9/4 7/4 4/4','Two bars of boogie. One finger per fret.'),
+G('gmot','Soul bounce','0/3 0/1 4/2 7/2 9/4 7/2 4/2','Keep it light and bouncy.'),
+G('gmin','Minor riff','0/4 0 3 5 3 0/4','Minor pentatonic turned into a rock riff.'),
+
+F('f1','Octave answer','0/8 0 12 12 7 | 0/16','Your first fill. Any chord.'),
+F('f2','Five then home','0/8 7 7 7/4 | 0/16','Only two notes, so focus on landing on beat 1.'),
+F('f3','Major climb','0/8 4 5 7 9 | 12/16','Ends on the high root. Major chords.'),
+F('f4','Major fall','0/8 12 9 7 4 | 0/16','Major pentatonic coming down.'),
+F('f5','Minor climb','0/8 3 5 7 10 | 12/16','Minor pentatonic going up.'),
+F('f6','Minor fall','0/8 12 10 7 5 | 0/16','Minor pentatonic coming down.'),
+F('f7','Low pickup','0/8 r/2 -5 -3 -1 | 0/16','Comes up from under the root. Major.'),
+F('f8','Minor low pickup','0/8 r/2 -5 -4 -2 | 0/16','The same idea in minor.'),
+F('f9','Blue note slide-by','0/8 5 6 7 10 | 12/16','Passes through the flat 5.'),
+F('f10','Blues drop','0/8 7 6 5 3 | 0/16','The blue note on the way down.'),
+F('f11','Sixteenth run up','0/12 4/1 5/1 7/1 9/1 | 12/16','Start very slowly. Major.'),
+F('f12','Sixteenth run down','0/12 12/1 10/1 7/1 5/1 | 0/16','Fast minor fall on beat 4.'),
+F('f13','Octave drop','0/8 12/4 12 0 | 0/16','Big and simple.'),
+F('f14','Two three sweetener','0/8 2 4 2 4 | 0/16','Gentle movement for ballads. Major.'),
+F('f15','Gospel six','0/8 7 9 7 4 | 0/16','Leans on the 6. Major.'),
+F('f16','Gospel climb','0/4 2 4 7 9 11/4 | 12/16','Fills most of the bar. Major.'),
+F('f17','Chromatic to home','0/8 4 3 2 1 | 0/16','Four frets in a row, falling.'),
+F('f18','Dominant spill','0/8 10 9 7 4 | 0/16','For 7 chords.'),
+F('f19','Funk stab','0/6 r/2 12/1 r/1 10/2 12/1 r/1 7/2 | 0/16','Keep the notes short.'),
+F('f20','Three-note roll','0/8 7/1 10/1 12/2 7/1 10/1 12/2 | 0/16','Repeat the same three notes twice. Minor.'),
+F('f21','Skip the third','0/8 0 4 2 5 | 4/16','Zigzags through the major scale and rests on the 3.'),
+F('f22','Arpeggio up','0/8 0 4 7 11 | 12/16','Major 7 chord notes leading to the octave.'),
+F('f23','Minor turn','0/8 0 3 5 3 | 0/16','Small, dark and easy.'),
+F('f24','Full bar descent','12 11 9 7 5 4 2 -1 | 0/16','The whole major scale falling, with a low approach to home.'),
+
+W('w1','Scale steps','0/8 2/4 4/4 | 5/16','The walk-up you will use most.',{c:[0,5]}),
+W('w2','Chromatic','0/4 2/4 3/4 4/4 | 5/16','Every beat leads to the next chord.',{c:[0,5]}),
+W('w3','Quick pickup','0/12 2 4 | 5/16','Wait, then two fast notes on beat 4.',{c:[0,5]}),
+W('w4','From above','0/8 7/4 6/4 | 5/16','Goes over the top and drops in.',{c:[0,5]}),
+W('w5','Through the chord','0/4 4/4 7/4 4/4 | 5/16','Chord notes first, then a half step home.',{c:[0,5]}),
+W('w6','Three, four, five','0/8 4/4 5/4 | 7/16','Skips straight to the 3.',{c:[0,7]}),
+W('w7','Chromatic','0/4 4/4 5/4 6/4 | 7/16','A half step pulls strongest.',{c:[0,7]}),
+W('w8','Busy climb','0/8 2 4 5 6 | 7/16','Eighth notes on beats 3 and 4.',{c:[0,7]}),
+W('w9','Down to the low five','0/8 -1/4 -3/4 | -5/16','Falls instead of climbs.',{c:[0,7]}),
+W('w10','Seven in the middle','0/8 -1/8 | -3/16','The sound of a hundred worship ballads.',{c:[0,9,'','m']}),
+W('w11','Chromatic fall','0/8 -1/4 -2/4 | -3/16','One fret at a time.',{c:[0,9,'','m']}),
+W('w12','Climb to the high six','0/4 4/4 7/4 8/4 | 9/16','Same chords, going up.',{c:[0,9,'','m']}),
+W('w13','Half step push','5/8 5/4 6/4 | 7/16','One extra note does the work.',{c:[5,7]}),
+W('w14','Through the chord','5/4 9/4 5/4 6/4 | 7/16','Adds the 3 of the 4 chord.',{c:[5,7]}),
+W('w15','Walk home','5/8 4/4 2/4 | 0/16','The reverse of the first walk-up.',{c:[5,0]}),
+W('w16','Scale climb home','7/8 9/4 11/4 | 12/16','Lands on the high root.',{c:[7,0]}),
+W('w17','Chromatic climb home','7/4 9/4 10/4 11/4 | 12/16','Good before a big chorus.',{c:[7,0]}),
+W('w18','Scale fall home','7/4 5/4 4/4 2/4 | 0/16','Calm, for endings.',{c:[7,0]}),
+W('w19','Low climb home','-5/8 -3/4 -1/4 | 0/16','From the low five up to the root.',{c:[7,0]}),
+W('w20','Half step lift','7/12 8/4 | 9/16','The surprise move.',{c:[7,9,'','m']}),
+W('w21','Step down','9/8 7/8 | 5/16','Plain and strong.',{c:[9,5,'m','']}),
+W('w22','Chromatic down','9/8 9/4 8/4 | 7/16','One half step between chords.',{c:[9,7,'m','']}),
+W('w23','Half step up','0/12 1/4 | 2/16','A single passing note.',{c:[0,2,'','m']}),
+W('w24','Climb','2/4 4/4 5/4 6/4 | 7/16','The jazz and gospel favourite.',{c:[2,7,'m','']}),
+W('w25','From above','2/4 5/4 9/4 8/4 | 7/16','Up the minor chord, then a half step down.',{c:[2,7,'m','']}),
+W('w26','Scale steps','0/8 2/8 | 4/16','Gentle move to the 3 chord.',{c:[0,4,'','m']}),
+W('w27','Down the top','4/4 7/4 11/4 10/4 | 9/16','Starts on the 3 chord.',{c:[4,9,'m','m']}),
+W('w28','Backdoor climb','-2/4 0/4 2/4 4/4 | 5/16','From the flat 7 chord.',{c:[10,5]}),
+W('w29','Minor climb','0/4 2/4 3/4 4/4 | 5/16','For minor keys.',{c:[0,5,'m','m']}),
+W('w30','Minor to flat 6','0/4 3/4 5/4 7/4 | 8/16','For minor keys.',{c:[0,8,'m','']}),
+W('w31','Flat 6 to flat 7','8/12 9/4 | 10/16','For minor keys.',{c:[8,10]}),
+W('w32','Flat 7 home','10/12 11/4 | 12/16','For minor keys.',{c:[10,0,'','m']}),
+
+J('j1','Walking 2-5-1','2/4 4/4 5/4 6/4 | 7/4 5/4 4/4 2/4 | 0/4 4/4 7/4 9/4 | 7/4 4/4 2/4 1/4','The most useful line in jazz: 2m, 5, then two bars of 1.'),
+J('j2','Minor 2-5-1','2/4 3/4 5/4 6/4 | 7/4 5/4 2/4 -1/4 | 0/4 3/4 7/4 3/4 | 0/4 2/4 3/4 1/4','The same journey in a minor key.'),
+J('j3','Circle the target','1 -1 0/4 5 3 4/4 | 8 6 7/4 11/4 12/4','Play above and below a chord note, then land on it.',{bpm:70}),
+J('j4','Bebop scale fall','12 11 10 9 7 5 4 2 | 0/16','One extra note keeps the chord notes on the beat.',{bpm:70}),
+J('j5','Chords through the key','0 4 7 11 12 9 5 2 | 4 7 11 7 5 9 12 9','Up one chord, down the next.',{bpm:65}),
+J('j6','Two-feel','0/8 7/6 9/2 | 5/8 0/6 4/2','Half notes with a small pickup. Common in the first chorus.'),
+J('j7','Skip notes','0/4 4/4 5/2 x5/2 6/4 | 7/4 5/4 4/2 x4/2 2/4','Walking with a muted bounce in the middle.'),
+J('j8','Dorian in thirds','0 3 2 5 3 7 5 9 | 7 10 9 12 10 7 5 3','Skips every other scale note. Great for reach.',{bpm:65}),
+J('j9','Turnaround','0/4 8/4 9/4 3/4 | 2/4 6/4 7/4 1/4','1, 6, 2, 5 with a half step before every chord.'),
+J('j10','Jazz blues start','0/4 4/4 7/4 6/4 | 5/4 9/4 12/4 9/4 | 0/4 4/4 7/4 9/4 | 10/4 9/4 7/4 4/4','The first four bars of a jazz blues.'),
+
+B('b1','Shuffle on one note',rep('0',8),'Just the root. Get the long-short feel right before anything else.'),
+B('b2','Boogie shuffle','0 0 4 4 7 7 9 9 | 10 10 9 9 7 7 4 4','Every note twice. Classic Chicago sound.'),
+B('b3','Full 12-bar blues',['0/4 4/4 7/4 4/4','0/4 4/4 7/4 4/4','0/4 4/4 7/4 4/4','0/4 4/4 7/4 4/4','5/4 9/4 12/4 9/4','5/4 9/4 12/4 9/4','0/4 4/4 7/4 4/4','0/4 4/4 7/4 4/4','7/4 7/4 9/4 11/4','5/4 9/4 12/4 9/4','0/4 4/4 7/4 4/4','7/4 7/4 9/4 11/4'].join(' | '),'The whole form: 1, 4, 1, 5, 4, 1, 5. Learn this and you can sit in at a jam.'),
+B('b4','Rolling pentatonic','0 3 5 3 5 7 5 3 | 10 7 5 7 5 3 0/4','Three steps forward, one back.',{bpm:70}),
+B('b5','Blue note crawl','5 6 7 6 5 3 0/4 | 5 6 7 10 12/8','Three frets in a row around the flat 5.',{bpm:70}),
+B('b6','Blues ending','0/4 4/4 5/4 6/4 | 0/4 8/4 7/8','The walk to the 5 that says “one more time”.'),
+B('b7','Octave bounce','0/4 12 10 7/4 10 7','Jump up, then fall back through the chord.'),
+B('b8','Minor to major rub','0/4 3 4 7/4 9 7','Slide from the flat 3 to the 3. That is the blues sound.'),
+B('b9','Stop time','0 3 5 r/10','Three notes, then silence. Keep counting while you wait.'),
+B('b10','Down the box','12 10 12 10 7 10 7 5 | 7 5 3 5 3 0 0/4','Pentatonic falling in small turns.',{bpm:65}),
+
+R('r1','Gallop',rep('0/2 0/1 0/1',4),'Long, short, short. Keep your plucking hand loose.',{bpm:65}),
+R('r2','Reverse gallop',rep('0/1 0/1 0/2',4),'Short, short, long. Harder than it looks.',{bpm:65}),
+R('r3','Sixteenth stamina',rep('0/1',16),'Strict index, middle. Stop if your forearm gets tight.',{bpm:55}),
+R('r4','Spider','0.5 0.6 0.7 0.8 1.5 1.6 1.7 1.8 | 2.5 2.6 2.7 2.8 3.5 3.6 3.7 3.8 | 3.8 3.7 3.6 3.5 2.8 2.7 2.6 2.5 | 1.8 1.7 1.6 1.5 0.8 0.7 0.6 0.5','Fingers 1 2 3 4 across every string and back. The best daily warm-up.',{abs:1,bpm:55}),
+R('r5','Finger mixer 1 3 2 4','0.5 0.7 0.6 0.8 1.5 1.7 1.6 1.8 | 2.5 2.7 2.6 2.8 3.5 3.7 3.6 3.8','Breaks the habit of always playing in order.',{abs:1,bpm:50}),
+R('r6','Weak finger builder','0.5 0.8 0.6 0.8 0.7 0.8 0.6 0.8 | 1.5 1.8 1.6 1.8 1.7 1.8 1.6 1.8','Your little finger plays every second note.',{abs:1,bpm:50}),
+R('r7','Hammer-on drill',rep('0 2H 5 7H',2),'Pluck once, sound two notes. Make the second as loud as the first.',{bpm:65}),
+R('r8','Syncopated riff','0/4 0 3/4 5 0/4','The 3 lands between the beats.'),
+R('r9','Driving changes',rep('0',8)+' | '+rep('5',4)+' '+rep('7',4),'Punk eighths: 1, then 4 and 5. Don’t rush the changes.',{bpm:110}),
+R('r10','Pentatonic sprint','0/1 3/1 5/1 3/1 5/1 7/1 5/1 7/1 10/1 7/1 10/1 12/1 10/1 7/1 5/1 3/1','Sixteenths up and down. Accuracy first, then speed.',{bpm:45}),
+
+K('k1','Hit the one','0/2 r/2 r/4 x0/1 x0/1 r/2 0/4','A big note on beat 1, then leave room.'),
+K('k2','Ghost note motor',rep('0/1 x0/1 x0/1 0/1',4),'Constant sixteenths, but only some are real notes.',{bpm:60}),
+K('k3','Octaves with ghosts',rep('0/1 x0/1 12/1 x0/1',4),'Index on the low note, middle on the high one.',{bpm:60}),
+K('k4','Sixteenth push','0/3 0/3 0/2 0/3 0/3 0/2','Groups of three against the beat.'),
+K('k5','Chromatic funk','0/2 0/1 x0/1 r/2 3/1 4/1 7/2 r/2 10/2 7/2','Flat 3 squeezed into the 3.'),
+K('k6','One-finger rake',rep('12/1 7/1 0/1 r/1',4),'Drag one plucking finger down across three strings.',{bpm:60}),
+K('k7','Dorian pocket','0/3 0/1 9/1 10/1 r/2 0/2 x0/2 7/2 10/2','The 6 to flat 7 move is pure funk.'),
+K('k8','Less is more','0/1 r/3 r/2 0/1 0/1 r/4 10/2 12/2','Very short notes. Feel the silence.'),
+K('k9','Octave stabs','0/3 0/1 r/2 10/1 12/1 r/2 7/2 10/2 12/2','Jump to the octave on the offbeat.'),
+K('k10','Two-bar groove','0/2 x0/1 0/1 r/2 12/2 r/2 10/2 7/2 x0/2 | 0/2 x0/1 0/1 r/2 3/2 4/2 r/2 7/4','Question in bar 1, answer in bar 2.'),
+
+P('s1','Thumb only',rep('0T/4',4),'Hit and bounce off. Repeat until every hit rings.',{bpm:50}),
+P('s2','Thumb, then pop',rep('0T/4 12P/4',2),'Root with the thumb, octave with the index finger.',{bpm:50}),
+P('s3','Octave eighths',rep('0T 12P',4),'The same move, twice as fast.'),
+P('s4','Thumb and mute',rep('0T x0T',4),'Lift the fretting finger slightly for the × without leaving the string.'),
+P('s5','Slap and hammer',rep('0T 2H 5T 7H',2),'Thumb once, then let your fretting hand make the next note.'),
+P('s6','Thumb, thumb, pop',rep('0T 0T 12P/4',2),'Two even thumb hits before each pop.'),
+P('s7','Pop and hammer',rep('0T/4 10P 12H',2),'Pop the flat 7 and hammer up to the octave.'),
+P('s8','Open E workout',rep('0.0T 0.0T 2.2P x0.0T',2),'The open string gives your fretting hand a rest. Classic slap position.',{abs:1}),
+P('s9','Slap sixteenths',rep('0T/1 x0T/1 12P/1 x0T/1',4),'Thumb, mute, pop, mute. Only speed up when it’s relaxed.',{bpm:45}),
+P('s10','First slap groove','0T/2 x0T/1 0T/1 12P/2 0T/2 r/2 10P/1 12H/1 7T/2 x0T/2','Everything so far in one bar.',{dr:'funk'}),
+P('s11','Two-bar slap groove','0T/2 0T/1 x0T/1 12P/2 x0T/2 5T/2 7H/2 12P/4 | 0T/2 x0T/2 10P/2 12H/2 0T/2 0T/2 7T/4','Loop it until you can talk while playing.',{dr:'funk'}),
+];
+const L=(name,goal,steps,ex)=>({name,goal,steps,ex});
+const LESSONS=[
+L('Hold it and hear it','Pluck each open string cleanly.',['Tune first, using the Tune tab.','Sit down, rest the body on your thigh and keep the neck pointing slightly up.','{thick} In the tab below, the thickest string is the bottom line, so the picture is the neck as you see it looking down.','Pluck each open string with your index finger and let it ring for two beats. A 0 in the tab means open.'],{seq:'0.0/8 1.0/8 | 2.0/8 3.0/8',seq5:'-1.0/8 0.0/8 | 1.0/8 2.0/8 | 3.0/16',bpm:60,abs:1}),
+L('Two plucking fingers','Alternate index and middle without thinking.',['Rest your thumb on the pickup.','Pluck index, middle, index, middle. Each finger pulls through and stops on the next thicker string, or on the pickup if there isn’t one.','Press Play and give one pluck to each beat.','Keep the volume even between the two fingers.'],{seq:'0.0/4 0.0/4 0.0/4 0.0/4 | 1.0/4 1.0/4 1.0/4 1.0/4',bpm:60,abs:1}),
+L('One finger per fret','Four clean notes with four fingers.',['Thumb behind the neck, roughly opposite your middle finger.','Put your first finger on fret 5, then use fingers 2, 3 and 4 for frets 6, 7 and 8.','Press just behind the metal fret, not on top of it. That removes most buzzing.','Go slowly. Stop and shake your hand out if it hurts.'],{seq:'0.5/4 0.6/4 0.7/4 0.8/4 | 1.5/4 1.6/4 1.7/4 1.8/4',bpm:55,abs:1}),
+L('Names on the E string','Know E, F, G, A and B on one string.',['The root is the note that names the chord. For a G chord, play G.','On the E string: open is E, fret 1 is F, fret 3 is G, fret 5 is A, fret 7 is B.','Say each name out loud as you play it.','Then try the Notes tab for two minutes.'],{seq:'0.0/4 0.1/4 0.3/4 0.5/4 | 0.7/4 0.5/4 0.3/4 0.1/4',bpm:55,abs:1,lab:'note'}),
+L('Names on the A string','Know A, B, C, D and E on the next string.',['On the A string: open is A, fret 2 is B, fret 3 is C, fret 5 is D, fret 7 is E.','Now you can find the root of any common chord within a few frets.','Say the names as you play.'],{seq:'1.0/4 1.2/4 1.3/4 1.5/4 | 1.7/4 1.5/4 1.3/4 1.2/4',bpm:55,abs:1,lab:'note'}),
+L('Count and play eighths','Stay steady at two notes per beat.',['Count “1 and 2 and 3 and 4 and”. Play on every word.','Keep alternating your plucking fingers.','Play along with the drums. If you drift, slow the tempo down.','Turn Bass sound off to check that it’s really you keeping time.'],{seq:'0 0 0 0 0 0 0 0',bpm:65}),
+L('Follow the chords','Change roots on beat 1.',['This is the 1, 4, 5, 1 pattern. In G it is G, C, D, G.','Look ahead during beat 4 so your hand moves early.','Now tap another key. The shape stays the same and only its place on the neck changes.'],{seq:'0/4 0/4 0/4 0/4 | 5/4 5/4 5/4 5/4 | 7/4 7/4 7/4 7/4 | 0/4 0/4 0/4 0/4',bpm:65}),
+L('The octave shape','Find the same note higher up, anywhere.',['From any root, go two strings thinner and two frets higher. That is the same note, one octave up.','Use finger 1 on the root and finger 3 or 4 on the octave.','Lightly touch the string in between with your first finger so it stays quiet.'],{seq:'0/4 12/4 0/4 12/4',bpm:65}),
+L('Root, five, octave','A bass line that fits almost every chord.',['The 5 is one string thinner and two frets higher than the root.','It works for both major and minor chords.','Play it slowly, then try the keys of G, C, D and A.'],{seq:'0/4 7/4 12/4 7/4',bpm:65}),
+L('The major scale','Play one octave up and down.',['Begin with your middle finger on the root. Every note now sits under one of your four fingers.','Say the steps as you play: 1 2 3 4 5 6 7 8.','Set Dots to Scale steps to see those numbers.'],{ref:'maj',lab:'finger'}),
+L('Minor pentatonic','Five notes you’ll use for life.',['Begin with your first finger on the root.','Most notes fall under fingers 1, 3 and 4.','Once it’s steady, play its notes in any order over the drums. That is improvising.'],{ref:'minp'}),
+L('Your first walk-up','Lead the band into the next chord.',['A walk-up is a few notes that step from one root to the next.','Hold the 1 chord for two beats, play the 2 and the 3, then land on the 4 chord.','The landing on beat 1 matters more than the notes before it.'],{ref:'w1'}),
+L('Your first fill','Say something, then come home on time.',['A fill goes at the end of a line of a song, usually every four or eight bars.','Hold the root for two beats, then play the octave answer.','Always land on the root on the next beat 1.'],{ref:'f1'}),
+L('Play a whole progression','Play 1, 5, 6m, 4, the backbone of countless songs.',['In G this is G, D, Em, C.','First play only steady eighth notes on each root.','When it’s comfortable, add your own walk-up into the last chord.','Move it to a new key each day.'],{seq:'0 0 0 0 0 0 0 0 | 7 7 7 7 7 7 7 7 | 9 9 9 9 9 9 9 9 | 5 5 5 5 5 5 5 5',bpm:70}),
+];
+</script>
+<script type="module">
+const $=i=>document.getElementById(i),KEYS=['C','D♭','D','E♭','E','F','G♭','G','A♭','A','B♭','B'],OP5=[23,28,33,38,43],SN5=['B','E','A','D','G'];
+let OPEN,SN,NS,LO; // LO = index of the E string: 0 on a 4-string, 1 on a 5-string with low B
+const DEG=['1','♭2','2','♭3','3','4','♭5','5','♭6','6','♭7','7'],NAT={C:0,D:2,E:4,F:5,G:7,A:9,B:11},m12=x=>((x%12)+12)%12;
+const CATS=['All','Scales','Grooves','Fills','Walk-ups','Jazz','Blues','Rock','Funk','Slap','Saved'];
+let st={v:'learn',key:7,lesson:0,done:[],saved:[],item:'maj',cat:'All',str:'auto',lab:'finger',beat:'drums',loop:true,bass:true,ramp:false,lefty:false,range:5,five:false};
+try{Object.assign(st,JSON.parse(localStorage.getItem('bass-practice')||'{}'))}catch(e){}
+const save=()=>{try{localStorage.setItem('bass-practice',JSON.stringify(st))}catch(e){}};
+function setKind(){LO=st.five?1:0;OPEN=OP5.slice(1-LO);SN=SN5.slice(1-LO);NS=4+LO;if(!st.five&&st.str==='b')st.str='auto';document.querySelectorAll('#kind button').forEach(b=>b.setAttribute('aria-pressed',+b.dataset.n===NS))}
+let bpm=70,item,ev,bars,fit,now=-1;
+
+// ---- music
+function seqOf(it){
+  if(it.iv){const up=[...it.iv,12],all=[...up,...up.slice(0,-1).reverse()];const o=all.map((n,i)=>({n,t:i*2,d:2}));const end=Math.ceil(all.length*2/16)*16;o.at(-1).d=end-o.at(-1).t;return o}
+  let t=0;const o=[];
+  for(const k of(st.five&&it.seq5||it.seq).split(/\s+/)){if(k==='|')continue;const[a,b]=k.split('/'),d=+(b||2);if(a!=='r'){const m=a.match(/^(x?)(-?\d+)(?:\.(\d+))?([TPH]?)$/),e={x:!!m[1],a:m[4],t,d};o.push(it.abs?{s:+m[2]+LO,f:+m[3],...e}:{n:+m[2],...e})}t+=d}
+  return o}
+function fitShape(notes,key,str){
+  const u=[...new Set(notes.map(x=>x.n))];let best;
+  for(const b of str==='auto'?[LO,LO+1]:[str==='b'?0:+str+LO])for(const lo of[-1,0,-2,-3]){
+    let cost=0;const map={};
+    for(const n of u){let c;for(let s=-b;s<NS-b;s++){if(n===0&&s)continue;const f=n-5*s,p=f<lo?lo-f:f>lo+3?f-lo-3:0;if(!c||p<c.p)c={s:s+b,f,p}}map[n]=c;cost+=c.p}
+    let base=m12(key-OPEN[b]);if(base+Math.min(...u.map(n=>map[n].f))<0)base+=12;
+    const sc=base+4*cost;if(!best||sc<best.sc)best={sc,b,base,map}}
+  return best}
+function spell(n,key){const d=m12(n-key),dg=parseInt(DEG[d].replace(/\D/g,'')),L='CDEFGAB',l=L[(L.indexOf(KEYS[key][0])+dg-1)%7];let a=m12(n-NAT[l]);if(a>6)a-=12;return Math.abs(a)>1?KEYS[m12(n)]:l+(a===1?'♯':a===-1?'♭':'')}
+const chord=(n,q)=>spell(st.key+n,st.key)+(q||'');
+
+function compute(){
+  ev=seqOf(item);bars=Math.ceil(ev.reduce((a,x)=>Math.max(a,x.t+x.d),0)/16);
+  if(!item.abs){fit=fitShape(ev,st.key,st.str);for(const e of ev){const p=fit.map[e.n];e.s=p.s;e.f=p.f+fit.base}}
+  for(const e of ev)e.midi=OPEN[e.s]+e.f;
+  const fr=ev.map(e=>e.f).filter(f=>f>0),pos=Math.min(...fr),span=Math.max(...fr)-pos+1;
+  for(const e of ev){
+    e.finger=e.f?Math.max(1,Math.min(4,e.f-pos+1-Math.max(0,span-4))):'0';
+    if(item.abs&&span>4)e.finger=e.f?1:0;
+    e.root=!item.abs&&m12(e.n)===0;
+    e.note=item.abs?KEYS[m12(e.midi)]:spell(e.midi,st.key);e.deg=item.abs?e.note:(item.sharp4&&m12(e.n)===6?'♯4':DEG[m12(e.n)])}
+}
+
+// ---- drawing
+function neck(svg,lo,hi,rowH,dots,w){
+  const H=rowH*NS+30,n=hi-lo+1,cw=w/n,x=f=>{const i=(f-lo)*cw;return st.lefty?w-i-cw:i},y=s=>(NS-1-s)*rowH+rowH/2+2;
+  let o=`<defs><linearGradient id="wd${svg.id}" x2="0" y2="1"><stop stop-color="#5b3227"/><stop offset="1" stop-color="#3a1e18"/></linearGradient><linearGradient id="st${svg.id}" x2="0" y2="1"><stop stop-color="#fffaf5"/><stop offset="1" stop-color="#8f8985"/></linearGradient></defs><rect width="${w}" height="${rowH*NS+4}" fill="url(#wd${svg.id})"/>`;
+  for(let f=lo;f<=hi;f++){const X=x(f),e=st.lefty?X:X+cw;
+    if(f===0)o+=`<rect x="${X}" width="${cw}" height="${rowH*NS+4}" fill="#2a1215" opacity=".55"/>`;
+    o+=`<rect x="${e-(f?1.5:4)}" width="${f?3:8}" height="${rowH*NS+4}" fill="${f?'#cfc6c0':'#fff7ea'}"/>`;
+    const c=X+cw/2;if([3,5,7,9,15,17].includes(f))o+=`<circle cx="${c}" cy="${rowH*NS/2+2}" r="8" fill="#f3e6dc" opacity=".55"/>`;if(f===12)o+=`<circle cx="${c}" cy="${rowH+2}" r="8" fill="#f3e6dc" opacity=".55"/><circle cx="${c}" cy="${rowH*(NS-1)+2}" r="8" fill="#f3e6dc" opacity=".55"/>`;
+    o+=`<text x="${c}" y="${H-7}" text-anchor="middle" font-size="14" font-weight="650" fill="#fff">${f||'open'}</text>`}
+  for(let s=0;s<NS;s++){const t=6-(s-LO)*1.1;o+=`<rect y="${y(s)-t/2}" width="${w}" height="${t}" fill="url(#st${svg.id})"/>`}
+  o+=dots(x,y,cw);svg.setAttribute('viewBox',`0 0 ${w} ${H}`);svg.setAttribute('height',H);svg.innerHTML=o}
+function drawBoard(){
+  const w=$('board').clientWidth;if(!w)return;
+  const fs=ev.map(e=>e.f);let lo=Math.min(...fs),hi=Math.max(...fs);const want=w>700?9:6;
+  if(lo>0&&hi-lo+1<want)lo--;hi=Math.max(hi,lo+want-1);
+  const seen={};ev.forEach((e,i)=>{const k=e.s+'.'+e.f;const g=seen[k]??={e,ids:[]};g.ids.push(i);if(g.e.x&&!e.x)g.e=e});
+  neck($('board'),lo,hi,44,(x,y,cw)=>SN.map((n,s)=>`<text x="${st.lefty?w-5:5}" y="${y(s)-7}" text-anchor="${st.lefty?'end':'start'}" font-size="13" font-weight="700" fill="#fff">${n}</text>`).join('')+Object.values(seen).map(({e,ids})=>`<g class="dot" data-i=" ${ids.join(' ')} " data-m="${e.midi}" style="cursor:pointer"><circle cx="${x(e.f)+cw/2}" cy="${y(e.s)}" r="18" fill="${e.root?'#ffd94a':'#fff'}" stroke="#2a1215" stroke-width="2"/><text x="${x(e.f)+cw/2}" y="${y(e.s)+5.5}" text-anchor="middle" font-size="16" font-weight="800" fill="#2a1215">${st.lab==='note'?e.note:st.lab==='deg'?e.deg:e.finger}</text></g>`).join(''),w)}
+function drawTab(){
+  const mk=ev.some(e=>e.a||e.x)?18:0;$('legend').hidden=!mk;let o='';for(let b=0;b<bars;b++){
+    let g='';for(let s=0;s<NS;s++)g+=`<line x1="22" x2="336" y1="${16+(NS-1-s)*19}" y2="${16+(NS-1-s)*19}" stroke="#b9a5a2"/><text x="7" y="${21+(NS-1-s)*19}" font-size="13" font-weight="700" fill="#6d5054">${SN[s]}</text>`;
+    for(let q=0;q<4;q++)g+=`<text x="${34+q*75}" y="${20+mk+NS*19}" text-anchor="middle" font-size="13" fill="#6d5054">${q+1}</text>`;
+    ev.forEach((e,i)=>{if(Math.floor(e.t/16)!==b)return;const X=34+(e.t%16)*18.75,Y=16+(NS-1-e.s)*19,W=e.f>9?18:13;g+=`<g class="tn" data-i="${i}"><rect x="${X-W/2}" y="${Y-9}" width="${W}" height="18" rx="4" fill="#fff"/><text x="${X}" y="${Y+5.5}" text-anchor="middle" font-size="16" font-weight="800" fill="#2a1215">${e.x?'×':e.f}</text>${e.a?`<text x="${X}" y="${18+NS*19}" text-anchor="middle" font-size="13" font-weight="800" fill="#b82a1d">${e.a}</text>`:''}</g>`});
+    o+=`<svg viewBox="0 0 340 ${26+mk+NS*19}" role="img" aria-label="Tab, bar ${b+1}">${g}<line x1="22" x2="22" y1="16" y2="${NS*19-3}" stroke="#6d5054" stroke-width="2"/><line x1="336" x2="336" y1="16" y2="${NS*19-3}" stroke="#6d5054" stroke-width="2"/></svg>`}
+  $('tab').innerHTML=o}
+function light(i){now=i;
+  document.querySelectorAll('#board .dot').forEach(d=>{const on=i>=0&&d.dataset.i.includes(` ${i} `),c=d.firstChild;c.setAttribute('r',on?21:18);c.setAttribute('stroke',on?'#ff5a45':'#2a1215');c.setAttribute('stroke-width',on?6:2)});
+  document.querySelectorAll('.tn').forEach(d=>d.firstChild.setAttribute('fill',+d.dataset.i===i?'#ffd94a':'#fff'))}
+function render(){
+  compute();$('name').textContent=item.name;
+  let s=item.tip||'';if(item.c)s=`${chord(item.c[0],item.c[2])} to ${chord(item.c[1],item.c[3])}. ${s}`;$('sub').textContent=s;
+  $('keys').hidden=$('strl').hidden=!!item.abs;
+  $('keys').innerHTML=KEYS.map((k,i)=>`<button data-k="${i}" aria-pressed="${i===st.key}">${k}</button>`).join('');
+  $('str').innerHTML=[['auto','Easiest'],...(st.five?[['b','B string']]:[]),['0','E string'],['1','A string']].map(([v,t])=>`<option value="${v}">${t}</option>`).join('');
+  for(const k of['str','lab','beat'])$(k).value=st[k];for(const k of['loop','bass','ramp','lefty'])$(k).checked=st[k];
+  setBpm(bpm);drawBoard();drawTab();save()}
+function setBpm(v){bpm=Math.max(40,Math.min(160,v));$('bpm').value=bpm;$('bpmv').textContent=bpm}
+
+// ---- sound
+let ac,out,cache={},noise;
+function audio(){
+  // iPhone and iPad: play even when the ring/silent setting is on
+  try{if(navigator.audioSession)navigator.audioSession.type='playback'}catch(e){}
+  if(!ac){ac=new(window.AudioContext||window.webkitAudioContext)();out=ac.createDynamicsCompressor();out.connect(ac.destination);
+    noise=ac.createBuffer(1,ac.sampleRate/4,ac.sampleRate);const d=noise.getChannelData(0);for(let i=0;i<d.length;i++)d[i]=Math.random()*2-1}
+  if(ac.state!=='running')ac.resume();return ac}
+function pluck(m,hard){
+  const ck=m+(hard?'s':'');if(cache[ck])return cache[ck];
+  const sr=ac.sampleRate,f=440*2**((m-69)/12),N=Math.floor(sr/f),len=Math.floor(sr*3),b=ac.createBuffer(1,len,sr),d=b.getChannelData(0);
+  let l=0,mean=0;for(let i=0;i<=N;i++){l+=(hard?.95:.35)*(Math.random()*2-1-l);d[i]=l;mean+=l}mean/=N+1;for(let i=0;i<=N;i++)d[i]-=mean;
+  for(let i=N+1;i<len;i++)d[i]=.997*.5*(d[i-N]+d[i-N-1]);
+  let pk=0;for(let i=0;i<len;i++)pk=Math.max(pk,Math.abs(d[i]));for(let i=0;i<len;i++)d[i]/=pk;
+  return cache[ck]={b,rate:f*(N+.5)/sr}}
+let live=[];
+function note(m,t,dur,e={}){const sl=e.a==='T'||e.a==='P',V=e.x?.5:e.a==='H'?.65:.85;if(e.x)dur=.035;if(sl||e.x)hiss(t,e.a==='P'?3500:1800,.025,e.x?.12:.2);const p=pluck(m,sl),s=ac.createBufferSource(),g=ac.createGain();s.buffer=p.b;s.playbackRate.value=p.rate;g.gain.setValueAtTime(V,t);g.gain.setValueAtTime(V,t+dur*.9);g.gain.exponentialRampToValueAtTime(.001,t+dur+.06);s.connect(g).connect(out);s.start(t);s.stop(t+dur+.1);live.push(s);s.onended=()=>live=live.filter(x=>x!==s)}
+function osc(t,f0,f1,len,v){const o=ac.createOscillator(),g=ac.createGain();o.frequency.setValueAtTime(f0,t);o.frequency.exponentialRampToValueAtTime(f1,t+len);g.gain.setValueAtTime(v,t);g.gain.exponentialRampToValueAtTime(.001,t+len);o.connect(g).connect(out);o.start(t);o.stop(t+len);live.push(o);o.onended=()=>live=live.filter(x=>x!==o)}
+function hiss(t,hz,len,v){const s=ac.createBufferSource(),f=ac.createBiquadFilter(),g=ac.createGain();s.buffer=noise;f.type='highpass';f.frequency.value=hz;g.gain.setValueAtTime(v,t);g.gain.exponentialRampToValueAtTime(.001,t+len);s.connect(f).connect(g).connect(out);s.start(t);s.stop(t+len);live.push(s);s.onended=()=>live=live.filter(x=>x!==s)}
+const click=(t,hi)=>osc(t,hi?1600:1100,hi?1500:1000,.05,.4);
+let timer,raf,pos,next,queue,loops;
+function tick(){
+  while(next<ac.currentTime+.12){
+    const len=bars*16,b16=60/bpm/4,sl=q=>b16*(item.sw&&pos>=0?(q%4<2?4/3:2/3):1),s16=sl(pos+16),dr=item.dr;
+    if(pos>=len){if(!st.loop){const left=next-ac.currentTime;clearInterval(timer);timer=setTimeout(stop,left*1000);return}pos=0;loops++;if(st.ramp&&loops%2===0)setBpm(bpm+2);continue}
+    if(pos<0){if(pos%4===0){click(next,pos===-16);queue.push({t:next,c:(pos+16)/4+1})}}
+    else{
+      ev.forEach((e,i)=>{if(e.t===pos){if(st.bass){let L=0;for(let q=0;q<e.d;q++)L+=sl(pos+q);note(e.midi,next,L,e)};queue.push({t:next,i})}});
+      const p=pos%16;
+      if(st.beat==='click'&&p%4===0)click(next,!p);
+      if(st.beat==='drums'&&dr==='jazz'){if(p%4===0||p===6||p===14)hiss(next,6000,.16,.07);if(p===4||p===12)hiss(next,8500,.05,.12);if(p===0)osc(next,90,45,.12,.25)}
+      else if(st.beat==='drums'){if(p===0||p===8||p===10)osc(next,130,45,.16,.7);if(p===4||p===12)hiss(next,1200,.13,.35);if(dr==='funk'&&(p===7||p===9))hiss(next,1500,.05,.07);if(p%2===0||dr==='funk')hiss(next,7000,.04,p%2?.06:.13)}}
+    pos++;next+=s16}}
+function frame(){while(queue.length&&queue[0].t<=ac.currentTime){const q=queue.shift();if(q.c)$('play').textContent='Count '+q.c;else{$('play').textContent='Stop';light(q.i)}}raf=requestAnimationFrame(frame)}
+function start(){stopTone();audio();pos=-16;next=ac.currentTime+.12;queue=[];loops=0;for(const e of ev)pluck(e.midi,e.a==='T'||e.a==='P');next=ac.currentTime+.12;timer=setInterval(tick,25);$('play').textContent='Stop';frame()}
+function stop(){clearInterval(timer);clearTimeout(timer);timer=0;cancelAnimationFrame(raf);for(const s of live)try{s.stop()}catch(e){}live=[];$('play').textContent='Play';light(-1)}
+document.addEventListener('visibilitychange',()=>{if(document.hidden){stop();stopTone()}});
+
+// ---- lists
+function useLesson(i){st.lesson=i;const l=LESSONS[i],r=l.ex.ref&&ITEMS.find(x=>x.id===l.ex.ref);item={...(r||l.ex),name:l.name,tip:l.goal};if(l.ex.lab)st.lab=l.ex.lab;stop();bpm=item.bpm;drawLearn();render()}
+function useItem(id){st.item=id;item=ITEMS.find(x=>x.id===id)||ITEMS[0];stop();bpm=item.bpm;drawItems();render()}
+function drawLearn(){
+  const l=LESSONS[st.lesson],d=st.done.includes(st.lesson),last=st.lesson===LESSONS.length-1;
+  $('lesson').innerHTML=`<h2>Lesson ${st.lesson+1}: how to do it</h2><ol>${l.steps.map(s=>`<li>${s.replace('{thick}',st.five?'The thickest string is the low B, then E, A, D and G.':'The thickest string is E, then A, D and G.')}</li>`).join('')}</ol><div class="row"><button class="go" id="fin">${d?(last?'Practise shapes':'Next lesson'):'I can play this'}</button>${d?'<button class="plain" id="undo">Mark as not done</button>':''}</div>`;
+  $('prog').textContent=`${st.done.length} of ${LESSONS.length} lessons done`;$('progbar').style.width=st.done.length/LESSONS.length*100+'%';
+  $('lessons').innerHTML=LESSONS.map((x,i)=>`<li><button class="pick" data-l="${i}" aria-current="${i===st.lesson}"><b>${i+1}. ${x.name}</b><small>${st.done.includes(i)?'Done. ':''}${x.goal}</small></button></li>`).join('')}
+function drawItems(){
+  $('cats').innerHTML=CATS.map(c=>`<button data-c="${c}" aria-pressed="${c===st.cat}">${c}</button>`).join('');
+  const hw=HOW[st.cat];$('how').hidden=!hw;$('how').innerHTML=hw?`<b>How to practise ${st.cat.toLowerCase()}</b><ul style="margin:6px 0 0;padding-left:1.2em">${hw.map(x=>`<li>${x}</li>`).join('')}</ul>`:'';
+  const q=$('q').value.trim().toLowerCase(),d=n=>DEG[m12(n)];
+  const a=ITEMS.filter(x=>(st.cat==='All'||x.cat===st.cat||st.cat==='Saved'&&st.saved.includes(x.id))&&(x.name+x.tip+x.cat).toLowerCase().includes(q));
+  $('items').innerHTML=a.map(x=>`<li><button class="pick" data-i="${x.id}" aria-current="${x.id===st.item}"><b>${x.c?`${d(x.c[0])}${x.c[2]||''} to ${d(x.c[1])}${x.c[3]||''}: `:''}${x.name}</b><small>${x.tip}</small></button><button class="save" data-s="${x.id}" aria-pressed="${st.saved.includes(x.id)}" aria-label="Save ${x.name}">${st.saved.includes(x.id)?'Saved':'Save'}</button></li>`).join('')||`<li><p style="padding:14px 4px">${st.cat==='Saved'&&!q?'Nothing saved yet. Tap Save beside a shape to keep it here.':'No shape matches that search.'}</p></li>`}
+
+// ---- find notes
+let goal,right=0,tries=0,streak=0,names=false,hit=null,lock=false;
+function ask(){const nat=[0,2,4,5,7,9,11];let g;do{const s=Math.floor(Math.random()*(st.range===5?NS-2:NS)),f=Math.floor(Math.random()*(st.range+1));g={s,pc:m12(OPEN[s]+f)}}while(!nat.includes(g.pc)||goal&&g.s===goal.s&&g.pc===goal.pc);goal=g;hit=null;lock=false;$('ask').textContent=`Find ${KEYS[g.pc]} on the ${SN[g.s]} string`;drawNeck()}
+function drawNeck(){
+  const hi=st.range,p=$('neckboard').parentNode.clientWidth;if(!p)return;const w=Math.max(p,hi>5?680:0);$('neckboard').style.width=w+'px';
+  document.querySelectorAll('#range [data-r]').forEach(b=>b.setAttribute('aria-pressed',+b.dataset.r===hi));$('names').setAttribute('aria-pressed',names);
+  $('score').textContent=tries?`${right} of ${tries} right, ${streak} in a row`:'Tap the neck to answer';
+  neck($('neckboard'),0,hi,50,(x,y,cw)=>{let o='';for(let s=0;s<NS;s++)for(let f=0;f<=hi;f++){const X=x(f)+cw/2,pc=m12(OPEN[s]+f),h=hit&&hit.s===s&&hit.f===f,show=h||names;
+    o+=`<g class="cell" data-s="${s}" data-f="${f}" style="cursor:pointer"><rect x="${x(f)}" y="${y(s)-25}" width="${cw}" height="50" fill="transparent"/>${show?`<circle cx="${X}" cy="${y(s)}" r="17" fill="${h?(hit.ok?'#ffd94a':'#ff8f80'):'#fff'}"/><text x="${X}" y="${y(s)+5}" text-anchor="middle" font-size="14" font-weight="800" fill="#2a1215">${KEYS[pc]}</text>`:''}</g>`}
+    return o+SN.map((n,s)=>`<text x="${st.lefty?w-5:5}" y="${y(s)-9}" text-anchor="${st.lefty?'end':'start'}" font-size="13" font-weight="700" fill="#fff" pointer-events="none">${n}</text>`).join('')},w)}
+
+// ---- tuner
+let tone=-1,tt;
+function stopTone(){clearInterval(tt);if(tone>=0){tone=-1;for(const s of live)try{s.stop()}catch(e){}live=[];drawTune()}}
+function drawTune(){$('strings').style.setProperty('--n',NS);$('tuneh').textContent=`Tune your ${st.five?'five':'four'} strings`;$('tunefirst').textContent=`Start with ${SN[0]}, the thickest string.`;$('strings').innerHTML=SN.map((n,s)=>`<button data-t="${s}" aria-pressed="${tone===s}" style="--w:${11-(s-LO)*2}px"><span>${n}</span><small>${tone===s?'Stop':s===0?'thickest':s===NS-1?'thinnest':'Play'}</small></button>`).join('')}
+
+// ---- wiring
+function show(v,keep){st.v=v;stop();stopTone();
+  document.querySelectorAll('#nav button').forEach(b=>b.dataset.v===v?b.setAttribute('aria-current','page'):b.removeAttribute('aria-current'));
+  for(const k of['learn','shapes','neck','tune','about'])$(k).hidden=k!==v;$('stage').hidden=v!=='learn'&&v!=='shapes';$('kind').hidden=v==='about';
+  if(v==='learn')useLesson(st.lesson);if(v==='shapes')useItem(st.item);if(v==='neck'){$('msg').textContent='Any matching fret on that string counts.';ask()}if(v==='tune')drawTune();save();if(!keep)scrollTo(0,0)}
+$('nav').onclick=e=>{const b=e.target.closest('button');if(b)show(b.dataset.v)};
+$('kind').onclick=e=>{const b=e.target.closest('button');if(!b||+b.dataset.n===NS)return;const t=bpm;st.five=b.dataset.n==='5';setKind();goal=null;show(st.v,true);setBpm(t)};
+$('keys').onclick=e=>{const b=e.target.closest('button');if(b){st.key=+b.dataset.k;const p=timer;stop();render();$('keys').children[st.key].focus({preventScroll:true});if(p)start()}};
+$('play').onclick=()=>timer?stop():start();
+$('bpm').oninput=e=>setBpm(+e.target.value);$('slower').onclick=()=>setBpm(bpm-5);$('faster').onclick=()=>setBpm(bpm+5);
+for(const k of['str','lab','beat'])$(k).onchange=e=>{st[k]=e.target.value;if(k==='str')stop();render()};
+for(const k of['loop','bass','ramp','lefty'])$(k).onchange=e=>{st[k]=e.target.checked;render()};
+$('board').onclick=e=>{const d=e.target.closest('.dot');if(d){audio();note(+d.dataset.m,ac.currentTime,1.2)}};
+$('lesson').onclick=e=>{const i=st.lesson;if(e.target.id==='undo'){st.done=st.done.filter(x=>x!==i);drawLearn();save()}
+  if(e.target.id==='fin'){if(!st.done.includes(i)){st.done.push(i);drawLearn();save()}else if(i===LESSONS.length-1)show('shapes');else{useLesson(i+1);scrollTo(0,0)}}};
+$('lessons').onclick=e=>{const b=e.target.closest('[data-l]');if(b){useLesson(+b.dataset.l);scrollTo(0,0)}};
+$('cats').onclick=e=>{const b=e.target.closest('button');if(b){st.cat=b.dataset.c;drawItems();save()}};$('q').oninput=drawItems;
+$('items').onclick=e=>{const s=e.target.closest('[data-s]'),b=e.target.closest('[data-i]');if(s){const i=s.dataset.s;st.saved=st.saved.includes(i)?st.saved.filter(x=>x!==i):[...st.saved,i];drawItems();save()}else if(b){useItem(b.dataset.i);scrollTo(0,0)}};
+$('range').onclick=e=>{const b=e.target.closest('button');if(!b)return;if(b.id==='names'){names=!names;drawNeck()}else{st.range=+b.dataset.r;save();ask()}};
+$('neckboard').onclick=e=>{const c=e.target.closest('.cell');if(!c||lock)return;const s=+c.dataset.s,f=+c.dataset.f,pc=m12(OPEN[s]+f),ok=s===goal.s&&pc===goal.pc;audio();note(OPEN[s]+f,ac.currentTime,1);hit={s,f,ok};tries++;
+  if(ok){right++;streak++;lock=true;$('msg').textContent='Yes, that’s it.';const g=goal;setTimeout(()=>{if(goal===g&&st.v==='neck'){$('msg').textContent='Next one.';ask()}},1100)}else{streak=0;$('msg').textContent=`That is ${KEYS[pc]} on the ${SN[s]} string. Try again.`}drawNeck()};
+$('strings').onclick=e=>{const b=e.target.closest('button');if(!b)return;const s=+b.dataset.t,was=tone;stopTone();if(was===s)return;audio();tone=s;const go=()=>note(OPEN[s],ac.currentTime+.02,2.3);go();tt=setInterval(go,2400);drawTune()};
+$('mail').onclick=()=>{const ok=()=>$('mailmsg').textContent='Address copied: avworks001@gmail.com';navigator.clipboard?.writeText('avworks001@gmail.com').then(ok,()=>{})};
+const ro=new ResizeObserver(()=>{if(st.v==='neck')drawNeck();else if(!$('stage').hidden){drawBoard();light(now)}});ro.observe(document.body);
+function boot(d){if(d?.st)Object.assign(st,d.st);if(d?.q)$('q').value=d.q;setKind();show(st.v,true);if(d?.bpm)setBpm(d.bpm)}
+const hot=window.claude?.hot;hot?.snapshot?.(()=>({st,bpm,q:$('q').value}));
+hot?.ready?hot.ready(boot):boot(hot?.data);
+</script><script>if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js').catch(()=>{})</script></body></html>

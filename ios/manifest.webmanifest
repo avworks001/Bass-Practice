@@ -1,0 +1,23 @@
+{
+ "name": "AVWORKS Bass Practice",
+ "short_name": "Bass Practice",
+ "start_url": "./",
+ "scope": "./",
+ "display": "standalone",
+ "background_color": "#d93a2b",
+ "theme_color": "#d93a2b",
+ "icons": [
+  {
+   "src": "icon-192.png",
+   "sizes": "192x192",
+   "type": "image/png",
+   "purpose": "any maskable"
+  },
+  {
+   "src": "icon-512.png",
+   "sizes": "512x512",
+   "type": "image/png",
+   "purpose": "any maskable"
+  }
+ ]
+}
